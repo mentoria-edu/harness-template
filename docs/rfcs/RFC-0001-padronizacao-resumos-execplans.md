@@ -1,452 +1,410 @@
-# RFC-0001 — Padronização de Resumos em ExecPlans
+---
+id: RFC-0001
+title: Padronização de resumos e navegação em ExecPlans
+category: standards-track
+status: under-review
+authors:
+  - Phill-Andrade
+reviewers: []
+created: 2026-08-04
+updated: 2026-08-17
+decision_date: null
+implementation_status: not-started
+exec_plans: []
+updates: []
+obsoletes: []
+superseded_by: null
+---
 
-- **Status:** Proposta
-- **Autores:** A definir
-- **Criado em:** 2026-08-04
-- **Última atualização:** 2026-08-04
-- **Área afetada:** Governança de documentação
-- **Documento normativo afetado:** `PLANS.md`
+# Padronização de resumos e navegação em ExecPlans
 
-## 1. Resumo
+## Resumo
 
-Esta RFC propõe a inclusão de duas seções obrigatórias no padrão de escrita dos ExecPlans:
+Esta RFC propõe adicionar a todo ExecPlan um `Sumário` navegável no começo do
+documento, manter o `Resumo Executivo` próximo ao início e manter o
+`Resumo das Alterações` próximo ao final. O sumário permitirá acessar as
+seções por links internos estáveis. O resumo final registrará os arquivos
+efetivamente afetados e suas descrições, mas não conterá árvore de mudanças.
+O arquivo completo do ExecPlan ficará limitado a 350 linhas.
 
-- `Resumo Executivo`, localizado no início do documento;
-- `Resumo das Alterações`, localizado próximo ao final do documento.
+## Estado deste documento
 
-O `Resumo Executivo` deve apresentar, de forma concisa, o escopo atual da implementação, as principais áreas afetadas e o resultado observável esperado.
+Esta RFC está em `under-review`. Seu conteúdo pode mudar durante a revisão, e a
+decisão solicitada é aprovar ou rejeitar a nova estrutura obrigatória dos
+ExecPlans. Revisores ainda devem ser definidos antes da aprovação.
 
-O `Resumo das Alterações` deve registrar os arquivos e diretórios efetivamente adicionados ou alterados, representá-los em uma estrutura no estilo `tree` e descrever individualmente cada mudança em, no máximo, três linhas.
+## Sumário
 
-## 2. Motivação
+- [Contexto e problema](#contexto-e-problema)
+- [Objetivos](#objetivos)
+- [Não objetivos](#nao-objetivos)
+- [Convenções e terminologia](#convencoes-e-terminologia)
+- [Requisitos](#requisitos)
+- [Proposta](#proposta)
+- [Alternativas consideradas](#alternativas-consideradas)
+- [Impactos e consequências](#impactos-e-consequencias)
+- [Segurança e privacidade](#seguranca-e-privacidade)
+- [Compatibilidade e migração](#compatibilidade-e-migracao)
+- [Validação e critérios de aceitação](#validacao-e-criterios-de-aceitacao)
+- [Questões em aberto](#questoes-em-aberto)
+- [Decisão](#decisao)
+- [Referências](#referencias)
 
-O formato atual de ExecPlan descreve propósito, progresso, decisões, validação e resultados, mas não fornece uma visão rápida e padronizada sobre:
+<a id="contexto-e-problema"></a>
+## Contexto e problema
 
-- o que o plano implementa;
-- quais áreas do repositório serão afetadas;
-- quais arquivos e diretórios foram realmente modificados;
-- qual foi a responsabilidade de cada alteração.
+O padrão atual em `PLAN.md` descreve propósito, progresso, decisões,
+validação e resultados. Entretanto, um leitor ainda precisa percorrer o
+documento para localizar uma seção específica ou compreender rapidamente o
+escopo atual da implementação.
 
-Essa ausência aumenta o custo de leitura do ExecPlan, principalmente para novos contribuidores, revisores e agentes que precisam retomar uma implementação sem contexto prévio.
+A proposta anterior desta RFC incluía uma árvore dos caminhos alterados no
+`Resumo das Alterações`. Essa representação repete informações disponíveis no
+controle de versão, cresce de forma desproporcional em mudanças extensas e
+adiciona manutenção sem melhorar suficientemente a compreensão do resultado.
 
-A proposta busca tornar o ExecPlan mais fácil de consultar antes, durante e depois da implementação, sem substituir as seções existentes.
+O problema possui, portanto, quatro partes:
 
-## 3. Problema
+- falta uma visão inicial concisa do escopo e do resultado esperado;
+- falta navegação direta para as seções do ExecPlan;
+- falta um registro final conciso das alterações efetivamente realizadas;
+- ExecPlans extensos aumentam o custo de leitura, revisão e retomada do
+  trabalho.
 
-Atualmente, um leitor precisa percorrer várias seções do ExecPlan para compreender o escopo geral da implementação.
+<a id="objetivos"></a>
+## Objetivos
 
-Após a execução, também não existe uma seção obrigatória que consolide a estrutura modificada do repositório e explique, arquivo por arquivo, o que foi alterado.
+- preservar um `Resumo Executivo` conciso e atualizado;
+- adicionar um `Sumário` com links para todas as seções de nível 2;
+- permitir que a seleção de um link leve ao início da seção correspondente;
+- preservar um `Resumo das Alterações` baseado nos arquivos afetados;
+- evitar a duplicação visual e a manutenção de uma árvore de mudanças;
+- limitar cada ExecPlan a 350 linhas para manter a documentação enxuta;
+- manter o ExecPlan autossuficiente e coerente como documento vivo;
+- permitir validação estrutural objetiva sempre que possível.
 
-Isso pode causar:
+<a id="nao-objetivos"></a>
+## Não objetivos
 
-- dificuldade para compreender rapidamente o objetivo do plano;
-- divergência entre o que foi planejado e o que foi implementado;
-- perda de rastreabilidade sobre arquivos adicionados ou modificados;
-- duplicação de esforço durante revisão, manutenção ou retomada do trabalho;
-- dependência excessiva de comandos Git para compreender o resultado da implementação.
+Esta RFC não pretende substituir `Propósito / Visão geral`, `Progresso`,
+`Resultados e Retrospectiva` ou qualquer outra seção atual. Também não
+pretende criar um changelog, reproduzir o histórico Git, listar arquivos
+apenas planejados, mudar o fluxo de aprovação de ExecPlans ou renomear esta
+RFC.
 
-## 4. Objetivos
+<a id="convencoes-e-terminologia"></a>
+## Convenções e terminologia
 
-Esta RFC possui os seguintes objetivos:
+Os termos `DEVE`, `NÃO DEVE`, `DEVERIA`, `NÃO DEVERIA` e `PODE`, quando
+escritos em maiúsculas, indicam os níveis de requisito definidos nesta RFC.
 
-1. padronizar um resumo inicial para todo ExecPlan;
-2. padronizar um inventário final das alterações realizadas;
-3. melhorar a rastreabilidade entre o plano e o estado real do repositório;
-4. facilitar a leitura por pessoas sem conhecimento prévio do projeto;
-5. manter o ExecPlan coerente com sua natureza de documento vivo;
-6. permitir uma verificação objetiva entre o conteúdo do plano e as alterações reportadas pelo controle de versão.
+`Sumário` é a lista de links internos apresentada no começo do ExecPlan.
+`Âncora` é um identificador interno que marca o início de uma seção e serve
+como destino de um link. `Resumo Executivo` apresenta o escopo atual e o
+resultado esperado. `Resumo das Alterações` registra somente o resultado
+efetivamente implementado no repositório. `Linha física` é cada elemento
+retornado pela separação do conteúdo do arquivo em linhas, incluindo linhas
+em branco; o arquivo inteiro, do front matter à nota final, participa da
+contagem.
 
-## 5. Não objetivos
+<a id="requisitos"></a>
+## Requisitos
 
-Esta RFC não pretende:
+1. Todo novo ExecPlan DEVE conter `Sumário`, `Resumo Executivo` e
+   `Resumo das Alterações`.
+2. O `Sumário` DEVE aparecer no começo do documento, depois do aviso de
+   documento vivo e da referência a `PLAN.md`, e antes do
+   `Resumo Executivo`.
+3. O `Sumário` DEVE conter um link para cada seção de nível 2 posterior.
+4. Cada link DEVE levar ao começo da seção indicada.
+5. As âncoras DEVEM ser únicas, explícitas, estáveis, escritas em letras
+   minúsculas ASCII e separadas por hífens.
+6. O `Resumo Executivo` DEVE aparecer depois do `Sumário` e antes de
+   `Propósito / Visão geral`.
+7. O `Resumo Executivo` DEVE conter no máximo três parágrafos curtos.
+8. O `Resumo Executivo` DEVE refletir o escopo atual e NÃO DEVE funcionar
+   como registro de progresso.
+9. O `Resumo das Alterações` DEVE aparecer depois de
+   `Interfaces e Dependências` e antes da nota final de revisão.
+10. O `Resumo das Alterações` DEVE registrar somente arquivos efetivamente
+    adicionados ou alterados pela implementação.
+11. Cada arquivo DEVE possuir uma subseção própria, com caminho relativo à
+    raiz, estado e descrição de no máximo três linhas.
+12. O `Resumo das Alterações` NÃO DEVE conter árvore de arquivos ou
+    diretórios.
+13. As três seções novas DEVEM ser mantidas durante a evolução do ExecPlan.
+14. O arquivo completo de cada ExecPlan DEVE possuir no máximo 350 linhas
+    físicas, incluindo front matter, títulos, âncoras, conteúdo, linhas em
+    branco e nota final de revisão.
 
-- substituir as seções `Propósito / Visão Geral`, `Progresso` ou `Resultados e Retrospectiva`;
-- transformar o ExecPlan em um changelog completo;
-- reproduzir toda a estrutura do repositório;
-- registrar arquivos que foram apenas planejados, mas não modificados;
-- substituir `git status`, `git diff` ou outras ferramentas de controle de versão;
-- definir um novo fluxo de aprovação para ExecPlans;
-- alterar a finalidade principal do `PLANS.md`.
+<a id="proposta"></a>
+## Proposta
 
-## 6. Proposta
+### Ordem do início do ExecPlan
 
-Todo ExecPlan deve conter obrigatoriamente as seguintes novas seções:
+O início do documento passa a seguir esta ordem:
 
-1. `Resumo Executivo`;
-2. `Resumo das Alterações`.
+1. front matter YAML;
+2. título principal;
+3. aviso de documento vivo;
+4. referência normativa a `PLAN.md`;
+5. `Sumário`;
+6. `Resumo Executivo`;
+7. `Propósito / Visão geral` e as demais seções existentes.
 
-Essas seções devem ser mantidas atualizadas durante toda a execução do plano.
+### Sumário navegável
 
-### 6.1. Resumo Executivo
+O sumário usa links Markdown e âncoras HTML explícitas. A âncora é colocada
+imediatamente antes do título correspondente, o que evita depender das regras
+de geração automática de identificadores de cada renderizador Markdown.
 
-O `Resumo Executivo` deve ser posicionado imediatamente após:
+Exemplo:
 
-1. o aviso de que o ExecPlan é um documento vivo;
-2. a referência ao arquivo `PLANS.md`.
+    ## Sumário
 
-Ele deve aparecer antes da seção `Propósito / Visão Geral`.
+    - [Resumo Executivo](#resumo-executivo)
+    - [Propósito / Visão geral](#proposito-visao-geral)
+    - [Progresso](#progresso)
+    - [Surpresas e Descobertas](#surpresas-e-descobertas)
+    - [Registro de Decisões](#registro-de-decisoes)
+    - [Resultados e Retrospectiva](#resultados-e-retrospectiva)
+    - [Contexto e Orientação](#contexto-e-orientacao)
+    - [Plano de Trabalho](#plano-de-trabalho)
+    - [Etapas Concretas](#etapas-concretas)
+    - [Validação e Aceitação](#validacao-e-aceitacao)
+    - [Idempotência e Recuperação](#idempotencia-e-recuperacao)
+    - [Artefatos e Notas](#artefatos-e-notas)
+    - [Interfaces e Dependências](#interfaces-e-dependencias)
+    - [Resumo das Alterações](#resumo-das-alteracoes)
 
-A seção deve conter, no máximo, três parágrafos curtos e explicar:
+    <a id="resumo-executivo"></a>
+    ## Resumo Executivo
 
-- o que será criado, alterado ou removido;
-- quais arquivos, módulos, serviços ou áreas principais serão afetados;
-- qual resultado observável é esperado após a conclusão.
+Ao adicionar, remover ou renomear uma seção de nível 2, o autor DEVE atualizar
+o link e a âncora correspondentes no mesmo momento.
 
-O conteúdo deve refletir o escopo atual do ExecPlan. Caso a implementação mude de direção, o resumo deve ser atualizado.
+### Resumo Executivo
 
-O `Resumo Executivo` não deve ser usado como registro de progresso.
+O resumo executivo conserva o formato de até três parágrafos:
 
-#### 6.1.1. Modelo
-
+    <a id="resumo-executivo"></a>
     ## Resumo Executivo
 
     Este ExecPlan implementa <descrição breve da alteração>.
 
-    A implementação afeta <principais arquivos, módulos, serviços ou áreas do repositório>.
+    A implementação afeta <principais arquivos, módulos, serviços ou áreas>.
 
     Após a conclusão, <resultado observável esperado>.
 
-### 6.2. Resumo das Alterações
+Se o escopo mudar, essa seção deve ser atualizada. O estado granular da
+execução permanece em `Progresso`.
 
-O `Resumo das Alterações` deve ser posicionado próximo ao final do ExecPlan, depois da seção `Interfaces e Dependências` e antes da nota final de revisão.
+### Resumo das Alterações sem árvore
 
-A seção deve representar somente o estado real da implementação.
+O resumo final mantém uma subseção para cada arquivo afetado. O título informa
+o caminho relativo e um dos estados `ADICIONADO` ou `ALTERADO`. A descrição
+informa o que mudou, por que foi necessário e qual comportamento ou
+responsabilidade resultou, em no máximo três linhas.
 
-Ela deve conter:
+Exemplo:
 
-1. uma árvore dos caminhos afetados;
-2. um status ao lado de cada arquivo ou diretório;
-3. uma subseção individual para cada arquivo adicionado ou alterado;
-4. uma descrição de, no máximo, três linhas para cada alteração.
-
-Arquivos que foram planejados, mas não modificados, não devem ser incluídos.
-
-## 7. Especificação da Árvore de Alterações
-
-A árvore deve usar caminhos relativos à raiz do repositório.
-
-Cada item afetado deve ser seguido por uma seta `->` e por um dos seguintes status:
-
-- `ADICIONADO`: o arquivo ou diretório não existia antes da implementação;
-- `ALTERADO`: o arquivo ou diretório já existia e foi modificado.
-
-### 7.1. Regras para diretórios
-
-Um diretório deve ser marcado como `ADICIONADO` somente quando ele próprio tiver sido criado durante a implementação.
-
-Um diretório existente deve ser marcado como `ALTERADO` quando contiver pelo menos um arquivo adicionado ou alterado pelo ExecPlan.
-
-Diretórios pais podem ser exibidos para preservar o contexto do caminho.
-
-Arquivos irmãos não alterados não devem ser incluídos apenas para reproduzir a árvore completa do repositório.
-
-### 7.2. Exemplo
-
+    <a id="resumo-das-alteracoes"></a>
     ## Resumo das Alterações
 
-    ### Estrutura Alterada
+    ### `src/application/feature_service.py` — ADICIONADO
 
-    repository-root/
-    ├── src/                                      -> ALTERADO
-    │   ├── application/                          -> ALTERADO
-    │   │   └── feature_service.py                -> ADICIONADO
-    │   └── domain/                               -> ALTERADO
-    │       └── feature.py                        -> ALTERADO
-    ├── tests/                                    -> ALTERADO
-    │   └── test_feature_service.py               -> ADICIONADO
-    └── pyproject.toml                            -> ALTERADO
+    Adiciona o serviço responsável por coordenar o fluxo da funcionalidade.
+    O serviço valida a entrada, executa a operação e retorna o estado final.
 
-## 8. Especificação das Descrições Individuais
+    ### `tests/test_feature_service.py` — ADICIONADO
 
-Após a árvore, o ExecPlan deve conter uma subseção para cada arquivo adicionado ou alterado.
+    Adiciona os testes dos fluxos de sucesso, entrada inválida e falha.
+    Os testes demonstram o comportamento observável do novo serviço.
 
-O título da subseção deve apresentar o caminho completo do arquivo relativo à raiz do repositório.
+    ### `pyproject.toml` — ALTERADO
 
-Cada descrição deve ter, no máximo, três linhas e informar:
+    Registra a dependência exigida pela implementação com versão fixa.
+    A instalação permanece reproduzível.
 
-- o que foi alterado;
-- por que a alteração foi necessária;
-- qual comportamento, responsabilidade ou resultado passou a existir.
+Não existe `Estrutura Alterada`, árvore `repository-root/` ou estado em
+diretórios. Arquivos planejados e não modificados não aparecem no resumo.
 
-Arquivos não relacionados não devem ser agrupados em uma única subseção.
+### Esqueleto resultante
 
-Um diretório somente deve receber uma subseção própria quando sua criação representar uma responsabilidade arquitetural relevante.
+O esqueleto completo preserva todas as seções atuais de `PLAN.md` e acrescenta
+as âncoras correspondentes. Em forma resumida, a ordem de nível 2 será:
 
-### 8.1. Exemplo
+1. `Sumário`;
+2. `Resumo Executivo`;
+3. `Propósito / Visão geral`;
+4. `Progresso`;
+5. `Surpresas e Descobertas`;
+6. `Registro de Decisões`;
+7. `Resultados e Retrospectiva`;
+8. `Contexto e Orientação`;
+9. `Plano de Trabalho`;
+10. `Etapas Concretas`;
+11. `Validação e Aceitação`;
+12. `Idempotência e Recuperação`;
+13. `Artefatos e Notas`;
+14. `Interfaces e Dependências`;
+15. `Resumo das Alterações`.
 
-    ### `src/application/feature_service.py`
+A nota obrigatória de revisão permanece abaixo do resumo final. Essa nota
+documenta mudanças no próprio ExecPlan; o `Resumo das Alterações` documenta
+mudanças feitas no repositório.
 
-    Adicionado o serviço de aplicação responsável por coordenar o fluxo da funcionalidade.
-    Ele valida a entrada, executa a operação de domínio e retorna o estado resultante.
+### Limite de 350 linhas
 
-    ### `src/domain/feature.py`
+O limite se aplica ao arquivo Markdown completo e não apenas às seções
+narrativas. Um ExecPlan com 350 linhas é válido; um ExecPlan com 351 linhas é
+inválido.
 
-    Alterada a entidade de domínio para suportar a nova transição de estado.
-    A mudança mantém a regra de negócio na camada de domínio e impede transições inválidas.
+Ao se aproximar do limite, o autor DEVE remover repetição, resumir evidências,
+manter apenas artefatos essenciais e preferir referências a arquivos
+versionados quando o próprio ExecPlan já explicar o contexto necessário. O
+limite NÃO autoriza omitir seções obrigatórias, decisões, critérios de
+aceitação ou informações necessárias à execução autônoma.
 
-    ### `tests/test_feature_service.py`
+Um trabalho PODE ser dividido em ExecPlans distintos quando houver unidades
+de entrega realmente independentes e verificáveis. A divisão NÃO DEVE ser
+usada apenas para contornar o limite, e cada plano resultante continua
+autossuficiente.
 
-    Adicionados testes para execução bem-sucedida, entrada inválida e falhas de domínio.
-    Os testes demonstram o comportamento esperado do novo serviço de aplicação.
+<a id="alternativas-consideradas"></a>
+## Alternativas consideradas
 
-    ### `pyproject.toml`
+### Manter o formato atual
 
-    Adicionada a dependência necessária para a nova implementação.
-    A versão foi fixada para preservar instalações reproduzíveis.
+Não adicionar as novas seções evita manutenção adicional, mas mantém alto o
+custo de navegação e de compreensão rápida do documento. A alternativa foi
+descartada.
 
-## 9. Regras de Manutenção
+### Depender das âncoras automáticas do Markdown
 
-O `Resumo Executivo` e o `Resumo das Alterações` fazem parte do ExecPlan como documento vivo.
+Essa alternativa produz documentos menores, mas títulos com acentos, barras
+ou pontuação podem receber identificadores diferentes entre renderizadores.
+As âncoras explícitas foram escolhidas por tornarem os destinos estáveis.
 
-Durante a implementação, devem ser aplicadas as seguintes regras:
+### Manter a árvore de mudanças
 
-- quando o escopo mudar, atualizar o `Resumo Executivo`;
-- quando um arquivo for criado, adicioná-lo à árvore como `ADICIONADO`;
-- quando um arquivo existente for modificado, adicioná-lo à árvore como `ALTERADO`;
-- quando a descrição de uma mudança evoluir, atualizar sua subseção;
-- quando uma alteração planejada for abandonada antes de modificar o repositório, removê-la do resumo;
-- quando uma alteração for abandonada depois de iniciada, registrar a decisão no `Registro de Decisões`;
-- quando um arquivo for movido ou renomeado, representar o caminho final e explicar a operação;
-- quando uma alteração for revertida integralmente, removê-la do resumo final.
+A árvore oferece uma visão hierárquica, mas repete caminhos do controle de
+versão, exige estados em diretórios e cresce rapidamente. A alternativa foi
+descartada; as subseções individuais preservam a informação relevante.
 
-## 10. Validação
+### Remover o Resumo das Alterações
 
-Ao concluir o ExecPlan, o autor ou agente executor deve comparar o `Resumo das Alterações` com o estado reportado pelo controle de versão.
+Remover o resumo reduziria manutenção, mas eliminaria o registro consolidado
+do resultado e da responsabilidade de cada arquivo. A seção será mantida por
+enquanto, sem árvore.
 
-Os comandos mínimos recomendados são:
+### Usar somente comandos Git
 
-    git status --short
+O Git lista caminhos, mas não explica a motivação ou o comportamento
+resultante. Os comandos permanecem como evidência de validação, não como
+substitutos do resumo.
 
-    git diff --name-status
+### Não estabelecer limite fixo
 
-Quando arquivos já estiverem preparados para commit, também pode ser utilizado:
+Manter apenas recomendações de concisão preservaria flexibilidade, mas não
+forneceria um critério objetivo para impedir o crescimento excessivo dos
+ExecPlans. A alternativa foi descartada porque o limite de 350 linhas é
+simples de compreender e validar automaticamente.
 
-    git diff --cached --name-status
+<a id="impactos-e-consequencias"></a>
+## Impactos e consequências
 
-O `Resumo das Alterações` deve ser consistente com os arquivos reportados por esses comandos.
+Como efeitos positivos, leitores poderão compreender o escopo rapidamente,
+navegar diretamente para qualquer tópico e consultar as alterações finais sem
+percorrer uma árvore extensa. A proposta também reduz a manutenção exigida
+pela versão anterior desta RFC.
 
-A validação não exige que todos os arquivos não rastreados do repositório pertençam ao ExecPlan. O autor deve distinguir alterações relacionadas ao plano de mudanças externas ou preexistentes.
+Como custos, autores precisarão manter o sumário, as âncoras e os dois resumos.
+Uma âncora desatualizada pode produzir link quebrado, e uma lista extensa de
+arquivos ainda pode tornar o resumo final longo. O limite de três linhas por
+arquivo e o máximo de 350 linhas restringem esse crescimento. Em trabalhos
+complexos, o autor precisará sintetizar evidências ou separar entregas
+genuinamente independentes sem perder a autossuficiência.
 
-## 11. Critérios de Aceitação
+Não há mudança nas fronteiras arquiteturais do produto, em dependências de
+execução ou em desempenho. Os impactos se limitam à governança documental,
+ao validador de ExecPlans e aos testes correspondentes.
+
+<a id="seguranca-e-privacidade"></a>
+## Segurança e privacidade
+
+A proposta não altera autenticação, autorização, dados pessoais, segredos ou
+superfícies de rede. Os resumos NÃO DEVEM incluir credenciais, tokens, dados
+pessoais, inventários locais ou qualquer conteúdo que já seja proibido pelas
+regras de segurança do repositório.
+
+<a id="compatibilidade-e-migracao"></a>
+## Compatibilidade e migração
+
+ExecPlans concluídos antes da aprovação permanecem válidos. Novos ExecPlans
+deverão usar o formato aprovado, e planos ativos deverão adotá-lo na próxima
+atualização relevante. A mudança é aditiva em relação às seções vigentes,
+mas substitui a proposta de árvore contida na revisão anterior desta RFC.
+
+Caso a adoção precise ser revertida, `PLAN.md`, o validador e os testes podem
+retornar juntos ao formato anterior. Nenhum dado de produto exige migração.
+
+Um plano ativo com mais de 350 linhas deverá ser condensado na primeira
+atualização realizada após a adoção.
+
+<a id="validacao-e-criterios-de-aceitacao"></a>
+## Validação e critérios de aceitação
 
 A proposta será considerada corretamente implementada quando:
 
-1. o `PLANS.md` declarar `Resumo Executivo` e `Resumo das Alterações` como seções obrigatórias;
-2. o esqueleto oficial de ExecPlan incluir ambas as seções nas posições definidas;
-3. o `Resumo Executivo` possuir limite de três parágrafos curtos;
-4. a árvore usar caminhos relativos à raiz do repositório;
-5. cada item afetado usar `-> ADICIONADO` ou `-> ALTERADO`;
-6. a árvore exibir somente caminhos afetados e os diretórios pais necessários;
-7. cada arquivo afetado possuir uma subseção individual;
-8. cada descrição possuir, no máximo, três linhas;
-9. o resumo final representar somente alterações realmente executadas;
-10. a documentação orientar a validação por meio do controle de versão.
-
-## 12. Alterações no Esqueleto do ExecPlan
-
-O esqueleto oficial deve passar a seguir esta estrutura:
-
-    # <Descrição curta e orientada à ação>
-
-    Este ExecPlan é um documento vivo. As seções `Progresso`, `Surpresas e Descobertas`, `Registro de Decisões`, `Resultados e Retrospectiva` e `Resumo das Alterações` devem ser mantidas atualizadas conforme o trabalho avança.
-
-    Se o arquivo `PLANS.md` estiver versionado no repositório, referencie aqui o caminho até ele a partir da raiz e informe que este documento deve ser mantido de acordo com o `PLANS.md`.
-
-    ## Resumo Executivo
-
-    Resuma o que este ExecPlan implementará ou está implementando.
-
-    Informe as principais áreas do repositório afetadas pelo trabalho.
-
-    Declare o resultado observável esperado após a conclusão.
-
-    ## Propósito / Visão Geral
-
-    Explique em poucas frases o que alguém ganha com esta alteração e como poderá verificar seu funcionamento.
-
-    ## Progresso
-
-    Use uma lista com caixas de seleção para registrar o estado real do trabalho.
-
-    ## Surpresas e Descobertas
-
-    Documente comportamentos inesperados, erros, otimizações ou aprendizados.
-
-    ## Registro de Decisões
-
-    Registre as decisões tomadas, suas justificativas, datas e autores.
-
-    ## Resultados e Retrospectiva
-
-    Resuma os resultados, lacunas e aprendizados da implementação.
-
-    ## Contexto e Orientação
-
-    Descreva o estado atual relevante para a tarefa e os principais caminhos do repositório.
-
-    ## Plano de Trabalho
-
-    Descreva a sequência de alterações e adições.
-
-    ## Etapas Concretas
-
-    Informe os comandos exatos, o diretório de execução e as saídas esperadas.
-
-    ## Validação e Aceitação
-
-    Descreva os comportamentos observáveis que comprovam o funcionamento.
-
-    ## Idempotência e Recuperação
-
-    Explique como repetir, recuperar ou reverter etapas com segurança.
-
-    ## Artefatos e Notas
-
-    Inclua registros, diffs, logs ou trechos importantes.
-
-    ## Interfaces e Dependências
-
-    Nomeie bibliotecas, módulos, serviços, interfaces e assinaturas necessárias.
-
-    ## Resumo das Alterações
-
-    ### Estrutura Alterada
-
-    repository-root/
-    ├── path/
-    │   └── added_file.py                         -> ADICIONADO
-    └── existing_file.py                          -> ALTERADO
-
-    ### `path/added_file.py`
-
-    Descreva a adição em, no máximo, três linhas.
-    Informe sua responsabilidade e o comportamento resultante.
-
-    ### `existing_file.py`
-
-    Descreva a alteração em, no máximo, três linhas.
-    Informe por que ela foi necessária e qual comportamento mudou.
-
-Na parte inferior do ExecPlan, deve permanecer a nota obrigatória de revisão.
-
-A nota de revisão documenta mudanças realizadas no próprio ExecPlan. O `Resumo das Alterações` documenta mudanças realizadas no repositório.
-
-## 13. Impactos
-
-### 13.1. Impactos positivos
-
-A adoção desta RFC deve:
-
-- reduzir o tempo necessário para compreender um ExecPlan;
-- melhorar a rastreabilidade das alterações;
-- facilitar revisões técnicas;
-- ajudar novos contribuidores a navegar pelo repositório;
-- permitir que agentes retomem uma implementação com menos ambiguidade;
-- tornar explícita a diferença entre escopo planejado e resultado implementado.
-
-### 13.2. Custos e limitações
-
-A proposta adiciona trabalho de manutenção ao ExecPlan.
-
-O autor ou agente executor deverá atualizar a árvore e as descrições sempre que novos arquivos forem afetados.
-
-Em implementações com grande quantidade de arquivos, o `Resumo das Alterações` poderá crescer significativamente. Ainda assim, a limitação de três linhas por arquivo reduz o risco de descrições excessivamente detalhadas.
-
-## 14. Compatibilidade
-
-Esta RFC é compatível com ExecPlans existentes, pois adiciona novas seções sem remover ou redefinir as seções obrigatórias atuais.
-
-ExecPlans já concluídos não precisam ser migrados, salvo quando forem retomados ou revisados.
-
-Novos ExecPlans criados após a aprovação desta RFC devem seguir o formato atualizado.
-
-ExecPlans em andamento devem incorporar as novas seções na próxima atualização relevante.
-
-## 15. Alternativas Consideradas
-
-### 15.1. Manter apenas `Resultados e Retrospectiva`
-
-Esta alternativa foi rejeitada porque a seção possui foco na avaliação dos resultados, lacunas e aprendizados, e não em um inventário estruturado dos arquivos alterados.
-
-### 15.2. Usar somente comandos Git
-
-Esta alternativa foi rejeitada porque os comandos Git mostram os caminhos afetados, mas não explicam a responsabilidade ou a motivação de cada alteração.
-
-Além disso, um ExecPlan deve continuar compreensível mesmo sem acesso ao histórico completo da execução.
-
-### 15.3. Adicionar somente a árvore
-
-Esta alternativa foi rejeitada porque a árvore melhora a navegação, mas não explica o que foi feito em cada arquivo.
-
-### 15.4. Criar um arquivo de changelog separado
-
-Esta alternativa foi rejeitada porque introduziria outro documento que precisaria ser mantido e sincronizado com o ExecPlan.
-
-A proposta mantém as informações diretamente no documento que orienta e registra a implementação.
-
-### 15.5. Incluir arquivos planejados e implementados na mesma árvore
-
-Esta alternativa foi rejeitada porque dificultaria distinguir intenção de execução real.
-
-O `Plano de Trabalho` já documenta as alterações previstas. O `Resumo das Alterações` deve registrar somente o resultado efetivo.
-
-## 16. Riscos
-
-Os principais riscos identificados são:
-
-- o resumo ficar desatualizado em relação ao repositório;
-- descrições excederem o limite de três linhas;
-- a árvore reproduzir caminhos não afetados;
-- autores interpretarem diretórios pais como novos diretórios;
-- mudanças externas ao ExecPlan serem incluídas incorretamente;
-- renomeações ou remoções não serem representadas de forma clara.
-
-Esses riscos são mitigados pelas regras de manutenção e pela validação obrigatória com comandos de controle de versão.
-
-## 17. Questões em Aberto
-
-Antes da aprovação final, devem ser avaliadas as seguintes questões:
-
-1. os status `REMOVIDO`, `RENOMEADO` e `MOVIDO` devem ser incluídos em uma versão futura;
-2. o limite de três linhas deve ser validado manualmente ou por ferramenta automatizada;
-3. o repositório deve fornecer um script para gerar a árvore a partir do `git diff`;
-4. a numeração desta RFC deve seguir uma convenção global ou específica do projeto;
-5. o `Resumo das Alterações` deve ser obrigatório em ExecPlans exclusivamente investigativos ou de prototipagem sem alterações permanentes.
-
-Até que essas questões sejam decididas, esta proposta padroniza somente os status `ADICIONADO` e `ALTERADO`.
-
-## 18. Plano de Implementação
-
-A implementação desta RFC deve ocorrer nas seguintes etapas:
-
-1. adicionar ao `PLANS.md` as regras do `Resumo Executivo`;
-2. adicionar ao `PLANS.md` as regras do `Resumo das Alterações`;
-3. atualizar a lista de seções vivas obrigatórias;
-4. atualizar o esqueleto oficial do ExecPlan;
-5. adicionar exemplos de árvore e descrições individuais;
-6. adicionar as regras de validação com Git;
-7. revisar a consistência dos termos em português;
-8. validar a nova estrutura por meio de um ExecPlan de exemplo.
-
-## 19. Estratégia de Adoção
-
-Após a aprovação:
-
-- novos ExecPlans devem aplicar imediatamente a estrutura proposta;
-- ExecPlans em andamento devem ser atualizados na próxima modificação;
-- ExecPlans concluídos permanecem válidos no formato anterior;
-- revisores devem verificar a coerência entre a árvore, as descrições e o diff;
-- desvios devem ser registrados no `Registro de Decisões` do próprio ExecPlan.
-
-## 20. Decisão
-
-Esta seção deve ser preenchida após a revisão da proposta.
-
-- **Decisão:** Pendente
-- **Responsável pela decisão:** A definir
-- **Data:** A definir
-- **Justificativa:** A definir
-
-## 21. Histórico de Revisões
-
-- **2026-08-04:** Criação da RFC a partir dos requisitos de resumo inicial e inventário final de alterações para ExecPlans.
+1. `PLAN.md` declarar `Sumário`, `Resumo Executivo` e
+   `Resumo das Alterações` como seções obrigatórias;
+2. o esqueleto oficial apresentar as seções na ordem definida nesta RFC;
+3. cada entrada do sumário abrir o começo da seção correspondente;
+4. as âncoras forem explícitas, únicas e estáveis;
+5. o `Resumo Executivo` aceitar de um a três parágrafos;
+6. o `Resumo das Alterações` não contiver árvore de caminhos;
+7. cada arquivo afetado possuir caminho, estado e descrição individual de até
+   três linhas;
+8. o resumo final representar somente mudanças efetivamente realizadas;
+9. o validador rejeitar ausência, ordem incorreta, links quebrados, âncoras
+   duplicadas e formatos inválidos que possam ser verificados de forma
+   determinística;
+10. os testes automatizados cobrirem os cenários válidos e inválidos;
+11. `git status --short` e `git diff --name-status` permitirem comparar o
+    resumo final com as alterações da implementação;
+12. o validador aceitar um ExecPlan completo com exatamente 350 linhas e
+    rejeitar um com 351 linhas;
+13. o `PLAN.md` declarar que a contagem inclui todas as linhas do arquivo,
+    inclusive metadados, âncoras, linhas em branco e nota final.
+
+A avaliação da clareza e da fidelidade semântica dos resumos permanece uma
+responsabilidade humana.
+
+<a id="questoes-em-aberto"></a>
+## Questões em aberto
+
+Nenhuma questão capaz de alterar materialmente a proposta permanece aberta.
+Revisores ainda precisam ser atribuídos como parte do processo de revisão,
+sem impacto no conteúdo técnico proposto.
+
+<a id="decisao"></a>
+## Decisão
+
+Pendente.
+
+<a id="referencias"></a>
+## Referências
+
+- `PLAN.md`: padrão normativo e esqueleto vigente dos ExecPlans.
+- `RFC.md`: processo, metadados e estrutura normativa das RFCs.
+- `scripts/validators/check_exec_plans.py`: sensor estrutural de ExecPlans.
+- `scripts/validators/check_rfcs.py`: sensor estrutural de RFCs.
+
+## Histórico de revisões
+
+- **2026-08-17:** limita cada ExecPlan a 350 linhas físicas e define a
+  contagem e os casos de fronteira para validação.
+- **2026-08-17:** remove a árvore de mudanças, mantém os dois resumos e
+  adiciona um sumário navegável com âncoras explícitas.
+- **2026-08-04:** cria a proposta inicial de resumos para ExecPlans.
